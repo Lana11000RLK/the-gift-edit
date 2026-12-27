@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>The Gift Edit</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#fff6fa;color:#503849;font-family:Arial,sans-serif}
+
+main{max-width:700px;margin:auto;padding:20px}
+
+header{text-align:center;padding:25px}
+
+h1{font-size:38px;color:#c9578d;margin:10px}
+
+h2{color:#b44b7c;font-size:20px}
+
+.card{background:white;padding:20px;border-radius:20px;margin:15px 0;border:1px solid #f0d4e1}
+
+label{display:block;font-weight:bold;margin:15px 0 7px}
+
+input,select,textarea{width:100%;padding:13px;border:1px solid #e8cbd9;border-radius:10px;font-size:16px;background:#fffafd}
+
+button{border:0;padding:13px;border-radius:12px;background:#cf6597;color:white;font-weight:bold;font-size:15px;cursor:pointer}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+.choice{background:#fff5fa;color:#754b61;border:1px solid #e8cada}
+
+.choice.active{background:#f8dce9;border:2px solid #c9578d}
+
+.primary{width:100%;margin-top:20px;font-size:18px}
+
+.check{display:flex;align-items:center;gap:10px;font-weight:normal}
+
+.check input{width:auto}
+
+.item{border:1px solid #efd8e3;border-radius:13px;padding:14px;margin:12px 0}
+
+.item a{color:#b44b7c;font-weight:bold}
+
+.total{background:#fceaf2;padding:16px;border-radius:13px}
+
+.total div{display:flex;justify-content:space-between;margin:9px 0}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+
+.actions button{flex:1}
+
+.secondary{background:#f2e3eb;color:#874b6b}
+
+small{color:#8d7b86}
+
+.hidden{display:none}
+
+footer{text-align:center;padding:25px;color:#a68a9a}
+
+@media print{.form,header,footer,.actions{display:none!important}body{background:white}}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<header>
+
+<div style="font-size:35px">🎀 💗 🎀</div>
+
+<h1>The Gift Edit</h1>
+
+<p>Your gift. Your style. Your budget.</p>
+
+</header>
+
+<section class="card form">
+
+<h2>01 · Who are we gifting?</h2>
+
+<label>Recipient name</label>
+
+<input id="recipient" placeholder="Enter a name">
+
+<label>Budget in EGP</label>
+
+<input id="budget" type="number" min="1" value="1000">
+
+<label>Occasion</label>
+
+<select id="occasion">
+
+<option>Birthday</option>
+
+<option>Secret Santa</option>
+
+<option>Christmas</option>
+
+<option>Graduation</option>
+
+<option>Just because</option>
+
+<option>Other</option>
+
+</select>
+
+<h2>02 · Recipient</h2>
+
+<div class="grid" id="genders">
+
+<button class="choice active" data-value="Female">Female</button>
+
+<button class="choice" data-value="Male">Male</button>
+
+<button class="choice" data-value="Gender neutral" style="grid-column:span 2">Gender neutral</button>
+
+</div>
+
+<h2>03 · Choose their vibe 🎀</h2>
+
+<div class="grid" id="vibes">
+
+<button class="choice active" data-value="Girly & trendy">🎀 Girly & trendy</button>
+
+<button class="choice" data-value="Cozy & comfy">☁️ Cozy & comfy</button>
+
+<button class="choice" data-value="Creative">🎨 Creative</button>
+
+<button class="choice" data-value="Sporty">⚽ Sporty</button>
+
+<button class="choice" data-value="Techy">📱 Techy</button>
+
+<button class="choice" data-value="Minimalist">🤍 Minimalist</button>
+
+<button class="choice" data-value="Funny">😂 Funny</button>
+
+<button class="choice" data-value="Classic">✨ Classic</button>
+
+</div>
+
+<h2>04 · Where should we shop?</h2>
+
+<label class="check"><input type="checkbox" value="Noon" checked> Noon</label>
+
+<label class="check"><input type="checkbox" value="SHEIN" checked> SHEIN</label>
+
+<label class="check"><input type="checkbox" value="Miniso" checked> Miniso</label>
+
+<label class="check"><input type="checkbox" value="Egyptian brands" checked> Egyptian brands</label>
+
+<label>Extra details</label>
+
+<textarea id="notes" placeholder="Favourite colours, hobbies and interests..."></textarea>
+
+<button class="primary" id="generate">✨ Generate Gift</button>
+
+<p id="error" style="color:#bd345c"></p>
+
+</section>
+
+<section class="card hidden" id="results">
+
+<h2>💗 Your gift basket!</h2>
+
+<p id="summary"></p>
+
+<div id="items"></div>
+
+<div class="total">
+
+<div><b>Budget</b><b id="budgetTotal"></b></div>
+
+<div><b>Basket total</b><b id="basketTotal"></b></div>
+
+<div><b>Remaining</b><b id="remaining"></b></div>
+
+</div>
+
+<p><small>Prices are estimates in EGP. Check the store for current prices and availability.</small></p>
+
+<div class="actions">
+
+<button class="secondary" id="pdf">Download PDF</button>
+
+<button class="secondary" id="download">Download App</button>
+
+<button class="secondary" id="edit">Edit details</button>
+
+</div>
+
+</section>
+
+<footer>Made with love 🎀 · The Gift Edit</footer>
+
+</main>
+
+<script>
+
+const products=[
+
+["Fluffy socks","SHEIN","Cozy & comfy",210],
+
+["Sleep mask","Miniso","Cozy & comfy",200],
+
+["Cosy mug","Miniso","Cozy & comfy",180],
+
+["Soft blanket","Egyptian brands","Cozy & comfy",450],
+
+["Cute hair accessories","Miniso","Girly & trendy",180],
+
+["Makeup pouch","SHEIN","Girly & trendy",280],
+
+["Jewellery box","Miniso","Girly & trendy",300],
+
+["Pretty notebook","Noon","Girly & trendy",220],
+
+["Charm bracelet","Egyptian brands","Girly & trendy",250],
+
+["Sketchbook","Noon","Creative",220],
+
+["Craft kit","Miniso","Creative",300],
+
+["Watercolour set","Noon","Creative",250],
+
+["Sticker pack","SHEIN","Creative",100],
+
+["Sports bottle","Noon","Sporty",250],
+
+["Sports towel","Miniso","Sporty",180],
+
+["Activity bag","SHEIN","Sporty",350],
+
+["Personalised bottle","Egyptian brands","Sporty",300],
+
+["Phone stand","Miniso","Techy",180],
+
+["Cable organiser","Noon","Techy",120],
+
+["LED desk light","Noon","Techy",350],
+
+["Tablet sleeve","SHEIN","Techy",400],
+
+["Tote bag","SHEIN","Minimalist",300],
+
+["Minimal notebook","Miniso","Minimalist",150],
+
+["Reusable cup","Miniso","Minimalist",220],
+
+["Desk organiser","Egyptian brands","Minimalist",250],
+
+["Funny mug","Noon","Funny",180],
+
+["Mini game","Miniso","Funny",150],
+
+["Quirky keychain","SHEIN","Funny",120],
+
+["Funny personalised gift","Egyptian brands","Funny",250],
+
+["Photo frame","Miniso","Classic",250],
+
+["Classic journal","Noon","Classic",200],
+
+["Card game","Noon","Classic",180],
+
+["Handmade gift box","Egyptian brands","Classic",250]
+
+];
+
+const storeLinks={
+
+"Noon":"https://www.noon.com/egypt-en/",
+
+"SHEIN":"https://eg.shein.com/",
+
+"Miniso":"https://minisoegypt.com/",
+
+"Egyptian brands":"https://www.google.com/search?q=Egyptian+gift+shops"
+
+};
+
+let gender="Female";
+
+let vibe="Girly & trendy";
+
+let lastPlan=null;
+
+function setup(id,callback){
+
+document.querySelectorAll("#"+id+" button").forEach(button=>{
+
+button.addEventListener("click",()=>{
+
+document.querySelectorAll("#"+id+" button").forEach(b=>b.classList.remove("active"));
+
+button.classList.add("active");
+
+callback(button.dataset.value);
+
+});
+
+});
+
+}
+
+setup("genders",value=>gender=value);
+
+setup("vibes",value=>vibe=value);
+
+function generate(){
+
+const budget=Number(document.getElementById("budget").value);
+
+const shops=[...document.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+
+const error=document.getElementById("error");
+
+error.textContent="";
+
+if(!Number.isFinite(budget)||budget<=0){
+
+error.textContent="Please enter a valid budget.";
+
+return;
+
+}
+
+if(shops.length===0){
+
+error.textContent="Please choose at least one shop.";
+
+return;
+
+}
+
+let remaining=budget;
+
+const chosen=[];
+
+const available=products.filter(p=>p[2]===vibe&&shops.includes(p[1])).sort((a,b)=>a[3]-b[3]);
+
+for(const p of available){
+
+if(p[3]<=remaining){
+
+chosen.push(p);
+
+remaining-=p[3];
+
+}
+
+}
+
+if(chosen.length===0){
+
+error.textContent="No gifts fit this budget. Try a higher budget or more shops.";
+
+return;
+
+}
+
+lastPlan={budget,chosen,remaining};
+
+document.getElementById("summary").textContent=
+
+(document.getElementById("recipient").value||"Your recipient")+" · "+
+
+document.getElementById("occasion").value+" · "+gender+" · "+vibe;
+
+const container=document.getElementById("items");
+
+container.innerHTML="";
+
+chosen.forEach((p,i)=>{
+
+const div=document.createElement("div");
+
+div.className="item";
+
+const title=document.createElement("b");
+
+title.textContent=(i+1)+". "+p[0];
+
+const price=document.createElement("p");
+
+price.textContent=p[3].toLocaleString()+" EGP · "+p[1];
+
+const link=document.createElement("a");
+
+link.href=storeLinks[p[1]];
+
+link.target="_blank";
+
+link.rel="noopener";
+
+link.textContent="Shop at "+p[1];
+
+div.append(title,price,link);
+
+container.appendChild(div);
+
+});
+
+document.getElementById("budgetTotal").textContent=budget.toLocaleString()+" EGP";
+
+document.getElementById("basketTotal").textContent=(budget-remaining).toLocaleString()+" EGP";
+
+document.getElementById("remaining").textContent=remaining.toLocaleString()+" EGP";
+
+document.getElementById("results").classList.remove("hidden");
+
+document.getElementById("results").scrollIntoView({behavior:"smooth"});
+
+}
+
+document.getElementById("generate").addEventListener("click",generate);
+
+document.getElementById("edit").addEventListener("click",()=>{
+
+document.querySelector(".form").scrollIntoView({behavior:"smooth"});
+
+});
+
+document.getElementById("pdf").addEventListener("click",()=>{
+
+if(lastPlan)window.print();
+
+});
+
+document.getElementById("download").addEventListener("click",()=>{
+
+const blob=new Blob(["<!DOCTYPE html>\n"+document.documentElement.outerHTML],{type:"text/html"});
+
+const url=URL.createObjectURL(blob);
+
+const a=document.createElement("a");
+
+a.href=url;
+
+a.download="the-gift-edit.html";
+
+a.click();
+
+URL.revokeObjectURL(url);
+
+});
+
+</script>
+
+</body>
+
+</html>
